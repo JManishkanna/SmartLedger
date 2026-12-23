@@ -1,0 +1,28 @@
+{
+  "name": "smartledger-ai",
+  "version": "1.0.0",
+  "description": "SmartLedger AI - MCA Project: Shop POS Billing, Attendance-Based Payroll, Monthly Maintenance & Income Management with Integrated AI",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "seed": "node src/db/seed.js",
+    "test": "node --test tests/app.test.js",
+    "backend:java": "mvn -f backend/pom.xml spring-boot:run",
+    "backend:java:test": "mvn -f backend/pom.xml test"
+  },
+  "keywords": [
+    "mca-project",
+    "pos-billing",
+    "payroll",
+    "attendance",
+    "ai-assistant",
+    "express",
+    "sqlite"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}

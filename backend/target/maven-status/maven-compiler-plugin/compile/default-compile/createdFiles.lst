@@ -1,0 +1,3 @@
+com\smartledger\DatabaseInitializer.class
+com\smartledger\SmartLedgerApplication.class
+com\smartledger\ApiController.class

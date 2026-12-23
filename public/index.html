@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartLedger — Retail Billing, Attendance Payroll &amp; Shop Accounts</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <!-- Auth Gate (Owner vs. Employee Counter Access) -->
+  <div id="auth-gate" class="auth-gate hidden">
+    <div class="auth-card">
+      <div class="brand" style="border-bottom:none;padding-bottom:6px;margin-bottom:10px;">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+            <path d="M8 7h8"/>
+            <path d="M8 11h5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name" style="font-size:17px;">SmartLedger</div>
+          <div class="brand-sub">Select access mode to open workspace</div>
+        </div>
+      </div>
+
+      <div class="seg-tabs auth-mode-tabs" id="auth-mode-tabs">
+        <button type="button" class="seg-tab active" data-mode="employee">Counter Employee</button>
+        <button type="button" class="seg-tab" data-mode="owner">Shop Owner</button>
+      </div>
+
+      <p id="auth-mode-desc" class="muted" style="margin:12px 0 14px;">
+        Employee access is restricted strictly to <strong>Counter Billing</strong> and <strong>Bill History</strong>. Cost prices, maintenance bills, payroll, and P&amp;L reports remain hidden.
+      </p>
+
+      <form id="form-login" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="form-group">
+          <label for="login-pin" id="login-pin-label">4-Digit Employee PIN</label>
+          <input type="password" id="login-pin" maxlength="8" inputmode="numeric" placeholder="Enter PIN" class="mono" required />
+        </div>
+        <div id="login-hint" class="auth-hint">
+          Demo Employee PINs: <span class="mono">1111</span> (Ramesh), <span class="mono">2222</span> (Priya), <span class="mono">3333</span> (Suresh)
+        </div>
+        <div id="login-error" class="auth-error hidden"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:10px;">Open Workspace</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <div id="app-shell" class="app-shell hidden">
+    <div id="sidebar-overlay" class="sidebar-overlay hidden"></div>
+
+    <aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+            <path d="M8 7h8"/>
+            <path d="M8 11h5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">SmartLedger</div>
+          <div class="brand-sub" id="sidebar-role-sub">Retail Accounts &amp; POS</div>
+        </div>
+      </div>
+
+      <div class="nav-section-label" id="nav-section-label">Workspace</div>
+      <nav class="nav-menu" id="nav-menu">
+        <button class="nav-item active" data-tab="dashboard" data-owner-only="true">
+          <span class="nav-icon" data-icon="dashboard"></span>
+          <span>Income &amp; Ledger</span>
+        </button>
+        <button class="nav-item" data-tab="billing">
+          <span class="nav-icon" data-icon="billing"></span>
+          <span id="nav-billing-label">Counter POS &amp; Stock</span>
+        </button>
+        <button class="nav-item hidden" data-tab="bill-history" data-employee-nav="true">
+          <span class="nav-icon" data-icon="history"></span>
+          <span>Bill History</span>
+        </button>
+        <button class="nav-item" data-tab="maintenance" data-owner-only="true">
+          <span class="nav-icon" data-icon="maintenance"></span>
+          <span>Bills &amp; Maintenance</span>
+        </button>
+        <button class="nav-item" data-tab="payroll" data-owner-only="true">
+          <span class="nav-icon" data-icon="payroll"></span>
+          <span>Staff &amp; Payroll</span>
+        </button>
+        <button class="nav-item" data-tab="ai" data-owner-only="true">
+          <span class="nav-icon" data-icon="assistant"></span>
+          <span>Financial Assistant</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="month-picker-wrap" id="month-picker-wrap">
+          <label for="global-month">Accounting Period</label>
+          <input type="month" id="global-month" />
+        </div>
+        <div class="user-card">
+          <div>
+            <div class="user-card-name" id="user-display-name">Shop Owner</div>
+            <div class="user-card-role" id="user-role-label">Full Access</div>
+          </div>
+          <button class="btn btn-outline btn-sm" id="btn-logout" title="Sign out / Switch user">
+            <span class="btn-svg" data-icon="logout"></span>
+          </button>
+        </div>
+        <div class="engine-status" id="engine-status-wrap">
+          <span class="status-dot" id="ai-status-dot"></span>
+          <span id="ai-engine-badge">Checking engine...</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="workspace-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="btn-icon mobile-menu-btn" id="btn-mobile-menu" aria-label="Toggle Menu"></button>
+          <div>
+            <h1 id="page-title">Income &amp; Ledger</h1>
+            <p id="page-subtitle" class="muted">Monthly P&amp;L statement, operating expenses, and cash-flow outlook</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-outline" id="btn-open-pin" data-owner-only="true">
+            <span class="btn-svg" data-icon="key"></span>
+            <span>Staff PIN Check-In</span>
+          </button>
+          <button class="btn btn-primary" id="btn-quick-ai" data-owner-only="true">
+            <span class="btn-svg" data-icon="assistant"></span>
+            <span>Ask Assistant</span>
+          </button>
+          <button class="btn btn-outline hidden" id="btn-emp-switch">
+            <span class="btn-svg" data-icon="logout"></span>
+            <span>Switch Counter Staff</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <section id="tab-dashboard" class="tab-panel active"></section>
+        <section id="tab-billing" class="tab-panel"></section>
+        <section id="tab-bill-history" class="tab-panel"></section>
+        <section id="tab-maintenance" class="tab-panel"></section>
+        <section id="tab-payroll" class="tab-panel"></section>
+        <section id="tab-ai" class="tab-panel"></section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card" id="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Modal</h3>
+        <button class="btn-icon" id="modal-close" aria-label="Close modal"></button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
